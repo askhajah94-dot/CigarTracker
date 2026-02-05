@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cigar Connoisseur - Track & Discover</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --brown-dark: #2d1f1a;
+            --brown-medium: #4a3428;
+            --brown-light: #6b4e3d;
+            --brown-lighter: #8b6f5c;
+            --green-royal: #1a4d2e;
+            --green-medium: #2d6a4f;
+            --green-light: #40916c;
+            --cream: #ffffff;
+            --gold: #c9a961;
+            --accent: #95d5b2;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, var(--brown-dark) 0%, var(--brown-medium) 50%, var(--brown-light) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--cream);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(26, 77, 46, 0.4);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border: 2px solid var(--accent);
+        }
+
+        .header h1 {
+            font-size: 48px;
+            color: #ffffff;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 18px;
+            color: #ffffff;
+            font-style: italic;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 16px 24px;
+            background: var(--brown-medium);
+            border: 2px solid var(--green-royal);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: var(--green-royal);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(27, 94, 32, 0.4);
+        }
+
+        .tab-btn.active {
+            background: var(--green-medium);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(93, 64, 55, 0.6);
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px solid var(--green-royal);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .search-section {
+            margin-bottom: 30px;
+        }
+
+        .search-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--cream);
+            border: 2px solid var(--green-royal);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--brown-dark);
+            font-family: 'Georgia', serif;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            padding: 14px 28px;
+            background: var(--green-royal);
+            color: #ffffff;
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Georgia', serif;
+        }
+
+        button:hover {
+            background: var(--green-medium);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--brown-light);
+            border-color: var(--brown-lighter);
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background: var(--brown-medium);
+        }
+
+        .btn-danger {
+            background: #c62828;
+            border-color: #ef5350;
+        }
+
+        .btn-danger:hover {
+            background: #b71c1c;
+        }
+
+        .cigar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .cigar-card {
+            background: var(--brown-light);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .cigar-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+        }
+
+        .cigar-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 12px;
+        }
+
+        .cigar-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .cigar-detail-label {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .cigar-detail-value {
+            color: #ffffff;
+        }
+
+        .strength-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .strength-mild {
+            background: #4caf50;
+            color: white;
+        }
+
+        .strength-medium {
+            background: #ff9800;
+            color: white;
+        }
+
+        .strength-full {
+            background: #f44336;
+            color: white;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .card-actions button {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--green-royal);
+            padding: 24px;
+            border-radius: 12px;
+            border: 2px solid var(--gold);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .history-item {
+            background: var(--brown-light);
+            border: 2px solid var(--green-medium);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .history-date {
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .rating-stars {
+            color: #ffffff;
+            font-size: 18px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--brown-lighter);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 Cigar Connoisseur 🔥</h1>
+            <p>Track, Discover & Savor Your Collection</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('search')">Search Cigars</button>
+            <button class="tab-btn" onclick="switchTab('inventory')">My Inventory</button>
+            <button class="tab-btn" onclick="switchTab('history')">Smoking History</button>
+            <button class="tab-btn" onclick="switchTab('add')">Add New Cigar</button>
+        </div>
+
+        <!-- Search Tab -->
+        <div id="search" class="tab-content active">
+            <div class="search-section">
+                <h2 style="color: var(--gold); margin-bottom: 20px;">🔍 Discover Cigars</h2>
+                
+                <div class="search-filters">
+                    <div class="form-group">
+                        <label>Search by Name</label>
+                        <input type="text" id="searchName" placeholder="e.g., Cohiba, Montecristo">
+                    </div>
+                    <div class="form-group">
+                        <label>Origin</label>
+                        <select id="searchOrigin">
+                            <option value="">All Origins</option>
+                            <option value="Cuba">Cuba</option>
+                            <option value="Dominican Republic">Dominican Republic</option>
+                            <option value="Nicaragua">Nicaragua</option>
+                            <option value="Honduras">Honduras</option>
+                            <option value="Mexico">Mexico</option>
+                            <option value="Connecticut">Connecticut, USA</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Strength</label>
+                        <select id="searchStrength">
+                            <option value="">All Strengths</option>
+                            <option value="Mild">Mild</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Full">Full</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-buttons">
+                    <button onclick="searchCigars()">Search</button>
+                    <button class="btn-secondary" onclick="clearSearch()">Clear Filters</button>
+                </div>
+            </div>
+
+            <div id="searchResults" class="cigar-grid"></div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalInventory">0</div>
+                    <div class="stat-label">Total Cigars</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="uniqueTypes">0</div>
+                    <div class="stat-label">Unique Types</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="inventoryValue">$0</div>
+                    <div class="stat-label">Estimated Value</div>
+                </div>
+            </div>
+
+            <h2 style="color: var(--gold); margin-bottom: 20px;">📦 My Collection</h2>
+            <div id="inventoryList" class="cigar-grid"></div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalSmoked">0</div>
+                    <div class="stat-label">Cigars Smoked</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="favoriteOrigin">-</div>
+                    <div class="stat-label">Favorite Origin</div>
+                </div>
+            </div>
+
+            <h2 style="color: var(--gold); margin-bottom: 20px;">📜 Smoking Journal</h2>
+            <div id="historyList"></div>
+        </div>
+
+        <!-- Add Cigar Tab -->
+        <div id="add" class="tab-content">
+            <h2 style="color: var(--gold); margin-bottom: 20px;">➕ Add New Cigar</h2>
+            
+            <form id="addCigarForm">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div class="form-group">
+                        <label>Cigar Name *</label>
+                        <input type="text" id="cigarName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Brand</label>
+                        <input type="text" id="cigarBrand">
+                    </div>
+                    <div class="form-group">
+                        <label>Origin *</label>
+                        <select id="cigarOrigin" required>
+                            <option value="">Select Origin</option>
+                            <option value="Cuba">Cuba</option>
+                            <option value="Dominican Republic">Dominican Republic</option>
+                            <option value="Nicaragua">Nicaragua</option>
+                            <option value="Honduras">Honduras</option>
+                            <option value="Mexico">Mexico</option>
+                            <option value="Connecticut">Connecticut, USA</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Strength *</label>
+                        <select id="cigarStrength" required>
+                            <option value="">Select Strength</option>
+                            <option value="Mild">Mild</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Full">Full</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Wrapper</label>
+                        <input type="text" id="cigarWrapper" placeholder="e.g., Connecticut, Maduro">
+                    </div>
+                    <div class="form-group">
+                        <label>Size</label>
+                        <input type="text" id="cigarSize" placeholder="e.g., Robusto, Churchill">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity in Stock</label>
+                        <input type="number" id="cigarQuantity" min="0" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Price per Cigar ($)</label>
+                        <input type="number" id="cigarPrice" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="cigarNotes" placeholder="Flavor profile, occasion, pairing notes..."></textarea>
+                </div>
+
+                <button type="submit">Add to Collection</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample cigar database
+        const cigarDatabase = [
+            // Cuban Cigars
+            { name: "Cohiba Robusto", brand: "Cohiba", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Robusto", notes: "Rich, creamy with notes of cedar and coffee" },
+            { name: "Cohiba Siglo VI", brand: "Cohiba", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Toro", notes: "Complex flavors of leather, earth, and sweet spice" },
+            { name: "Montecristo No. 2", brand: "Montecristo", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Torpedo", notes: "Classic Cuban profile with earthy undertones" },
+            { name: "Montecristo No. 4", brand: "Montecristo", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Petit Corona", notes: "Balanced with woody and nutty flavors" },
+            { name: "Romeo y Julieta Churchill", brand: "Romeo y Julieta", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Churchill", notes: "Elegant with floral and woody notes" },
+            { name: "Partagas Serie D No. 4", brand: "Partagas", origin: "Cuba", strength: "Full", wrapper: "Habano", size: "Robusto", notes: "Bold and earthy with cocoa and espresso" },
+            { name: "Bolivar Royal Corona", brand: "Bolivar", origin: "Cuba", strength: "Full", wrapper: "Habano", size: "Robusto", notes: "Powerful with pepper, earth, and dark chocolate" },
+            { name: "Hoyo de Monterrey Epicure No. 2", brand: "Hoyo de Monterrey", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Robusto", notes: "Smooth with hints of cedar and honey" },
+            { name: "H. Upmann Magnum 46", brand: "H. Upmann", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Robusto", notes: "Creamy with notes of almonds and mild spice" },
+            { name: "Trinidad Fundadores", brand: "Trinidad", origin: "Cuba", strength: "Medium", wrapper: "Habano", size: "Laguito No. 1", notes: "Sophisticated with floral and cedar notes" },
+            
+            // Nicaraguan Cigars
+            { name: "Padron 1964 Anniversary", brand: "Padron", origin: "Nicaragua", strength: "Full", wrapper: "Maduro", size: "Torpedo", notes: "Complex with chocolate and espresso notes" },
+            { name: "Padron 1926 Serie", brand: "Padron", origin: "Nicaragua", strength: "Full", wrapper: "Natural", size: "Robusto", notes: "Premium with cocoa, coffee, and leather" },
+            { name: "Oliva Serie V", brand: "Oliva", origin: "Nicaragua", strength: "Full", wrapper: "Habano", size: "Robusto", notes: "Bold with leather and spice" },
+            { name: "Oliva Serie G", brand: "Oliva", origin: "Nicaragua", strength: "Mild", wrapper: "Cameroon", size: "Robusto", notes: "Mild and creamy with nutty sweetness" },
+            { name: "My Father Le Bijou", brand: "My Father", origin: "Nicaragua", strength: "Full", wrapper: "Habano Oscuro", size: "Toro", notes: "Rich with pepper and dark chocolate" },
+            { name: "My Father Flor de las Antillas", brand: "My Father", origin: "Nicaragua", strength: "Medium", wrapper: "Sun Grown", size: "Toro", notes: "Sweet spice with cocoa and coffee" },
+            { name: "Liga Privada No. 9", brand: "Drew Estate", origin: "Nicaragua", strength: "Full", wrapper: "Connecticut Broadleaf", size: "Toro", notes: "Complex with coffee and earth" },
+            { name: "Liga Privada T52", brand: "Drew Estate", origin: "Nicaragua", strength: "Full", wrapper: "Habano", size: "Robusto", notes: "Bold with pepper, leather, and espresso" },
+            { name: "Joya de Nicaragua Antaño", brand: "Joya de Nicaragua", origin: "Nicaragua", strength: "Full", wrapper: "Criollo", size: "Robusto", notes: "Powerful with earth, pepper, and cocoa" },
+            { name: "Perdomo 10th Anniversary Champagne", brand: "Perdomo", origin: "Nicaragua", strength: "Mild", wrapper: "Connecticut", size: "Robusto", notes: "Smooth and creamy with hints of toast" },
+            { name: "Alec Bradley Prensado", brand: "Alec Bradley", origin: "Honduras", strength: "Full", wrapper: "Corojo", size: "Robusto", notes: "Rich with coffee, chocolate, and spice" },
+            
+            // Dominican Republic Cigars
+            { name: "Arturo Fuente Hemingway", brand: "Arturo Fuente", origin: "Dominican Republic", strength: "Medium", wrapper: "Cameroon", size: "Perfecto", notes: "Smooth with hints of cedar and cream" },
+            { name: "Arturo Fuente Opus X", brand: "Arturo Fuente", origin: "Dominican Republic", strength: "Full", wrapper: "Dominican", size: "Robusto", notes: "Rare and complex with spice and leather" },
+            { name: "Davidoff Millennium", brand: "Davidoff", origin: "Dominican Republic", strength: "Medium", wrapper: "Ecuador", size: "Robusto", notes: "Refined with subtle spice and cream" },
+            { name: "Davidoff Nicaragua", brand: "Davidoff", origin: "Nicaragua", strength: "Medium", wrapper: "Habano", size: "Toro", notes: "Balanced with pepper, wood, and sweetness" },
+            { name: "Ashton Classic", brand: "Ashton", origin: "Dominican Republic", strength: "Mild", wrapper: "Connecticut", size: "Corona", notes: "Smooth and creamy, perfect for beginners" },
+            { name: "Ashton VSG", brand: "Ashton", origin: "Dominican Republic", strength: "Full", wrapper: "Ecuador Sun Grown", size: "Robusto", notes: "Rich with coffee, chocolate, and spice" },
+            { name: "La Aurora 1903", brand: "La Aurora", origin: "Dominican Republic", strength: "Medium", wrapper: "Cameroon", size: "Robusto", notes: "Creamy with cedar and coffee notes" },
+            { name: "Avo Classic", brand: "Avo", origin: "Dominican Republic", strength: "Mild", wrapper: "Connecticut", size: "Robusto", notes: "Elegant and smooth with nutty sweetness" },
+            
+            // Honduran Cigars
+            { name: "Camacho Corojo", brand: "Camacho", origin: "Honduras", strength: "Full", wrapper: "Corojo", size: "Robusto", notes: "Bold with leather, pepper, and earth" },
+            { name: "Rocky Patel Vintage 1990", brand: "Rocky Patel", origin: "Honduras", strength: "Mild", wrapper: "Connecticut", size: "Robusto", notes: "Smooth and creamy with cedar notes" },
+            { name: "Rocky Patel Decade", brand: "Rocky Patel", origin: "Honduras", strength: "Medium", wrapper: "Ecuador", size: "Robusto", notes: "Complex with cocoa, coffee, and spice" },
+            { name: "Punch Signature", brand: "Punch", origin: "Honduras", strength: "Medium", wrapper: "Habano", size: "Robusto", notes: "Classic with earthy and woody flavors" },
+            
+            // Connecticut & USA
+            { name: "Macanudo Cafe", brand: "Macanudo", origin: "Dominican Republic", strength: "Mild", wrapper: "Connecticut", size: "Robusto", notes: "Very smooth and mild, ideal for beginners" },
+            { name: "La Flor Dominicana Double Ligero", brand: "La Flor Dominicana", origin: "Dominican Republic", strength: "Full", wrapper: "Maduro", size: "Chisel", notes: "Powerful with earth, pepper, and chocolate" },
+            
+            // Mexican Cigars
+            { name: "San Andres Morron", brand: "San Andres", origin: "Mexico", strength: "Full", wrapper: "San Andres Maduro", size: "Toro", notes: "Rich and earthy with chocolate undertones" },
+            { name: "Te-Amo World Selection", brand: "Te-Amo", origin: "Mexico", strength: "Medium", wrapper: "Mexican", size: "Robusto", notes: "Smooth with cedar and mild spice" },
+            
+            // Additional Premium Selections
+            { name: "Tatuaje Black Label", brand: "Tatuaje", origin: "Nicaragua", strength: "Full", wrapper: "Connecticut Broadleaf", size: "Corona Gorda", notes: "Bold with pepper, earth, and coffee" },
+            { name: "Illusione Epernay", brand: "Illusione", origin: "Nicaragua", strength: "Medium", wrapper: "Cafe Rosado", size: "Robusto", notes: "Elegant with cedar, cream, and spice" },
+            { name: "CAO Brazilia", brand: "CAO", origin: "Nicaragua", strength: "Full", wrapper: "Brazilian Maduro", size: "Robusto", notes: "Rich and sweet with cocoa and espresso" },
+            { name: "5 Vegas Classic", brand: "5 Vegas", origin: "Nicaragua", strength: "Medium", wrapper: "Connecticut", size: "Robusto", notes: "Smooth with nuts, cream, and mild spice" },
+            { name: "Acid Blondie", brand: "Drew Estate", origin: "Nicaragua", strength: "Mild", wrapper: "Connecticut", size: "Petit Corona", notes: "Infused with sweet herbs and botanicals" },
+            { name: "Nub Habano", brand: "Oliva", origin: "Nicaragua", strength: "Medium", wrapper: "Habano", size: "Nub 460", notes: "Short and thick with cedar and pepper" },
+            { name: "Gurkha Ghost", brand: "Gurkha", origin: "Nicaragua", strength: "Medium", wrapper: "Habano", size: "Robusto", notes: "Smooth with coffee, caramel, and spice" }
+        ];
+
+        let userCigars = [];
+        let smokingHistory = [];
+
+        // Load data from localStorage
+        function loadData() {
+            const savedCigars = localStorage.getItem('userCigars');
+            const savedHistory = localStorage.getItem('smokingHistory');
+            
+            if (savedCigars) userCigars = JSON.parse(savedCigars);
+            if (savedHistory) smokingHistory = JSON.parse(savedHistory);
+            
+            updateStats();
+            displayAllCigars();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('userCigars', JSON.stringify(userCigars));
+            localStorage.setItem('smokingHistory', JSON.stringify(smokingHistory));
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'search') displayAllCigars();
+            if (tabName === 'inventory') displayInventory();
+            if (tabName === 'history') displayHistory();
+        }
+
+        // Search cigars
+        function searchCigars() {
+            const name = document.getElementById('searchName').value.toLowerCase();
+            const origin = document.getElementById('searchOrigin').value;
+            const strength = document.getElementById('searchStrength').value;
+
+            let results = [...cigarDatabase, ...userCigars.filter(c => c.quantity > 0)];
+
+            if (name) {
+                results = results.filter(c => 
+                    c.name.toLowerCase().includes(name) || 
+                    c.brand.toLowerCase().includes(name)
+                );
+            }
+            if (origin) results = results.filter(c => c.origin === origin);
+            if (strength) results = results.filter(c => c.strength === strength);
+
+            displaySearchResults(results);
+        }
+
+        function clearSearch() {
+            document.getElementById('searchName').value = '';
+            document.getElementById('searchOrigin').value = '';
+            document.getElementById('searchStrength').value = '';
+            displayAllCigars();
+        }
+
+        function displayAllCigars() {
+            displaySearchResults([...cigarDatabase, ...userCigars.filter(c => c.quantity > 0)]);
+        }
+
+        function displaySearchResults(cigars) {
+            const container = document.getElementById('searchResults');
+            
+            if (cigars.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <p>No cigars found. Try adjusting your filters.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cigars.map(cigar => `
+                <div class="cigar-card">
+                    <div class="cigar-name">${cigar.name}</div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Brand:</span>
+                        <span class="cigar-detail-value">${cigar.brand}</span>
+                    </div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Origin:</span>
+                        <span class="cigar-detail-value">${cigar.origin}</span>
+                    </div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Strength:</span>
+                        <span class="strength-indicator strength-${cigar.strength.toLowerCase()}">${cigar.strength}</span>
+                    </div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Wrapper:</span>
+                        <span class="cigar-detail-value">${cigar.wrapper}</span>
+                    </div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Size:</span>
+                        <span class="cigar-detail-value">${cigar.size}</span>
+                    </div>
+                    ${cigar.notes ? `<p style="margin-top: 12px; font-size: 13px; color: var(--cream); font-style: italic;">${cigar.notes}</p>` : ''}
+                    ${cigar.quantity !== undefined ? `
+                        <div class="card-actions">
+                            <button onclick="smokeCigar('${cigar.id}')">Mark as Smoked</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Display inventory
+        function displayInventory() {
+            const container = document.getElementById('inventoryList');
+            const inStock = userCigars.filter(c => c.quantity > 0);
+
+            if (inStock.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <p>Your humidor is empty. Add some cigars to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = inStock.map(cigar => `
+                <div class="cigar-card">
+                    <div class="cigar-name">${cigar.name}</div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Brand:</span>
+                        <span class="cigar-detail-value">${cigar.brand}</span>
+                    </div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Origin:</span>
+                        <span class="cigar-detail-value">${cigar.origin}</span>
+                    </div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">Strength:</span>
+                        <span class="strength-indicator strength-${cigar.strength.toLowerCase()}">${cigar.strength}</span>
+                    </div>
+                    <div class="cigar-detail">
+                        <span class="cigar-detail-label">In Stock:</span>
+                        <span class="cigar-detail-value">${cigar.quantity}</span>
+                    </div>
+                    ${cigar.price ? `
+                        <div class="cigar-detail">
+                            <span class="cigar-detail-label">Value:</span>
+                            <span class="cigar-detail-value">$${(cigar.price * cigar.quantity).toFixed(2)}</span>
+                        </div>
+                    ` : ''}
+                    <div class="card-actions">
+                        <button onclick="smokeCigar('${cigar.id}')">Smoke One</button>
+                        <button class="btn-secondary" onclick="editCigar('${cigar.id}')">Edit</button>
+                        <button class="btn-danger" onclick="deleteCigar('${cigar.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Display smoking history
+        function displayHistory() {
+            const container = document.getElementById('historyList');
+
+            if (smokingHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📜</div>
+                        <p>No smoking history yet. Start tracking your cigars!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = smokingHistory.map(entry => `
+                <div class="history-item">
+                    <div class="history-header">
+                        <div>
+                            <strong style="color: var(--gold); font-size: 18px;">${entry.cigarName}</strong>
+                            <div class="history-date">📅 ${entry.date}</div>
+                        </div>
+                        ${entry.rating ? `<div class="rating-stars">${'⭐'.repeat(entry.rating)}</div>` : ''}
+                    </div>
+                    ${entry.notes ? `<p style="color: var(--cream); margin-top: 8px;">${entry.notes}</p>` : ''}
+                    <button class="btn-danger" style="margin-top: 12px; padding: 6px 12px; font-size: 14px;" onclick="deleteHistory('${entry.id}')">Delete Entry</button>
+                </div>
+            `).join('');
+        }
+
+        // Add cigar
+        document.getElementById('addCigarForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const cigar = {
+                id: Date.now().toString(),
+                name: document.getElementById('cigarName').value,
+                brand: document.getElementById('cigarBrand').value || 'Unknown',
+                origin: document.getElementById('cigarOrigin').value,
+                strength: document.getElementById('cigarStrength').value,
+                wrapper: document.getElementById('cigarWrapper').value || 'Unknown',
+                size: document.getElementById('cigarSize').value || 'Standard',
+                quantity: parseInt(document.getElementById('cigarQuantity').value) || 1,
+                price: parseFloat(document.getElementById('cigarPrice').value) || 0,
+                notes: document.getElementById('cigarNotes').value
+            };
+
+            userCigars.push(cigar);
+            saveData();
+            updateStats();
+            
+            this.reset();
+            alert('Cigar added to your collection!');
+            switchTab('inventory');
+            displayInventory();
+        });
+
+        // Smoke a cigar
+        function smokeCigar(id) {
+            const cigar = userCigars.find(c => c.id === id);
+            if (!cigar || cigar.quantity === 0) return;
+
+            const rating = prompt('Rate this cigar (1-5 stars):', '5');
+            const notes = prompt('Any notes about this smoke?', '');
+
+            smokingHistory.unshift({
+                id: Date.now().toString(),
+                cigarName: cigar.name,
+                cigarBrand: cigar.brand,
+                origin: cigar.origin,
+                date: new Date().toLocaleDateString(),
+                rating: rating ? parseInt(rating) : null,
+                notes: notes
+            });
+
+            cigar.quantity--;
+            saveData();
+            updateStats();
+            displayInventory();
+            
+            alert('Enjoy your smoke! Entry added to history.');
+        }
+
+        // Delete cigar
+        function deleteCigar(id) {
+            if (confirm('Remove this cigar from your collection?')) {
+                userCigars = userCigars.filter(c => c.id !== id);
+                saveData();
+                updateStats();
+                displayInventory();
+            }
+        }
+
+        // Delete history entry
+        function deleteHistory(id) {
+            if (confirm('Delete this entry from your smoking history?')) {
+                smokingHistory = smokingHistory.filter(h => h.id !== id);
+                saveData();
+                updateStats();
+                displayHistory();
+            }
+        }
+
+        // Edit cigar (simple implementation - adds quantity)
+        function editCigar(id) {
+            const cigar = userCigars.find(c => c.id === id);
+            const newQty = prompt(`Current quantity: ${cigar.quantity}\nEnter new quantity:`, cigar.quantity);
+            
+            if (newQty !== null) {
+                cigar.quantity = parseInt(newQty);
+                saveData();
+                updateStats();
+                displayInventory();
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalQty = userCigars.reduce((sum, c) => sum + c.quantity, 0);
+            const uniqueTypes = userCigars.filter(c => c.quantity > 0).length;
+            const totalValue = userCigars.reduce((sum, c) => sum + (c.price * c.quantity), 0);
+            
+            document.getElementById('totalInventory').textContent = totalQty;
+            document.getElementById('uniqueTypes').textContent = uniqueTypes;
+            document.getElementById('inventoryValue').textContent = `$${totalValue.toFixed(2)}`;
+            document.getElementById('totalSmoked').textContent = smokingHistory.length;
+
+            // Calculate favorite origin
+            const origins = smokingHistory.map(h => h.origin);
+            const favOrigin = origins.length > 0 
+                ? origins.sort((a,b) => origins.filter(v => v === a).length - origins.filter(v => v === b).length).pop()
+                : '-';
+            document.getElementById('favoriteOrigin').textContent = favOrigin;
+        }
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>
